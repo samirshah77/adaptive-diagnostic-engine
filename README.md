@@ -84,51 +84,6 @@ echo "ANTHROPIC_API_KEY=sk-ant-..." > .env
 docker compose up --build
 ```
 
-The API is live at **http://localhost:8000/docs**
-
-### Option B — Local Python
-
-```bash
-# 1. Prerequisites: Python 3.12, MongoDB 6+ running locally
-
-git clone https://github.com/your-username/adaptive-diagnostic-engine.git
-cd adaptive-diagnostic-engine
-
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-
-cp .env.example .env    # Edit ANTHROPIC_API_KEY
-
-uvicorn app.main:app --reload
-```
-
-### Seed + Play (Both Options)
-
-```bash
-# Seed the 30-item calibrated question bank
-curl -X POST http://localhost:8000/api/v1/questions/seed
-
-# Start a session
-curl -X POST http://localhost:8000/api/v1/sessions \
-  -H "Content-Type: application/json" \
-  -d '{"student_name": "Alice"}'
-# → {"session_id": "abc123", ...}
-
-# Get the first IRT-optimal question
-curl http://localhost:8000/api/v1/sessions/abc123/next-question
-
-# Submit an answer
-curl -X POST http://localhost:8000/api/v1/sessions/submit-answer \
-  -H "Content-Type: application/json" \
-  -d '{"session_id": "abc123", "question_id": "...", "selected_answer": "B"}'
-
-# Repeat until session_complete == true, then:
-curl -X POST http://localhost:8000/api/v1/sessions/abc123/generate-plan
-```
-
----
-
-## IRT Algorithm — Deep Dive
 
 ### Model: 3-Parameter Logistic (3PL)
 
