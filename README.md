@@ -4,7 +4,7 @@
 > Bayesian EAP Estimation, Maximum Fisher Information item selection, and Anthropic Claude
 > for personalised learning plans.
 
-[![CI](https://github.com/your-username/adaptive-diagnostic-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/adaptive-diagnostic-engine/actions)
+[![CI](https://github.com/samirshah/adaptive-diagnostic-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/adaptive-diagnostic-engine/actions)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green.svg)](https://fastapi.tiangolo.com)
 [![MongoDB](https://img.shields.io/badge/MongoDB-7.0-brightgreen.svg)](https://mongodb.com)
