@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Unit Tests & Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Lint with ruff
+        run: ruff check app/ tests/
+
+      - name: Type-check with mypy
+        run: mypy app/ --ignore-missing-imports
+
+      - name: Run unit tests
+        run: pytest tests/unit/ -v --tb=short --cov=app --cov-report=term-missing
+
+  integration:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    needs: test
+
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval \"db.adminCommand('ping')\""
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Run integration tests
+        env:
+          MONGODB_URL: mongodb://localhost:27017
+          ANTHROPIC_API_KEY: ""
+        run: pytest tests/integration/ -v --tb=short
+
+  docker:
+    name: Docker Build Check
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t adaptive-diagnostic-engine:ci .
+
+      - name: Smoke test container
+        run: |
+          docker run -d --name ade_test \
+            -e MONGODB_URL=mongodb://host.docker.internal:27017 \
+            -p 8000:8000 adaptive-diagnostic-engine:ci
+          sleep 5
+          curl -f http://localhost:8000/health || (docker logs ade_test && exit 1)
+          docker stop ade_test
